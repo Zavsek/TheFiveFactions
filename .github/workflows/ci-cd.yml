@@ -99,8 +99,6 @@ jobs:
 
       - name: Build Next.js modular monolith
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kjseykehsnbgzstivmyl.supabase.co' }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'ci-placeholder-anon-key' }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || 'team_WNFML16cjligAGl25DDmk76k' }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || 'prj_jXKLvUTDCcblTmoLSxnfeARDjpwA' }}
@@ -109,6 +107,8 @@ jobs:
             npx vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
             npx vercel build --prod --token="$VERCEL_TOKEN"
           else
+            export NEXT_PUBLIC_SUPABASE_URL="${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kjseykehsnbgzstivmyl.supabase.co' }}"
+            export NEXT_PUBLIC_SUPABASE_ANON_KEY="${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'ci-placeholder-anon-key' }}"
             npm run build
           fi
 
