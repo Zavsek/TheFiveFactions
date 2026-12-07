@@ -1,10 +1,20 @@
 "use server";
 
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import {
   validateRegistration,
   type RegistrationActionState,
 } from "@/features/auth/registration-validation";
+
+async function getConfirmRedirectUrl(): Promise<string> {
+  const headerStore = await headers();
+  const host = headerStore.get("x-forwarded-host") ?? headerStore.get("host");
+  if (!host) return "https://the-five-factions.vercel.app/auth/confirm";
+  const proto = headerStore.get("x-forwarded-proto")
+    ?? (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+  return `${proto}://${host}/auth/confirm`;
+}
 
 export async function registerAction(
   _previousState: RegistrationActionState,
@@ -42,10 +52,12 @@ export async function registerAction(
       };
     }
 
+    const emailRedirectTo = await getConfirmRedirectUrl();
     const { data, error } = await supabase.auth.signUp({
       email: result.values.email,
       password: result.values.password,
       options: {
+        emailRedirectTo,
         data: {
           username: result.values.username,
           display_name: result.values.username,
