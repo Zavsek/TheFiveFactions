@@ -3,6 +3,15 @@
     "supabase": {
       "httpUrl": "http://127.0.0.1:54321/mcp",
       "trust": false
+    },
+    "the-five-factions": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "FACTION_API_BASE_URL": "$FACTION_API_BASE_URL",
+        "FACTION_MCP_API_KEY": "$FACTION_MCP_API_KEY"
+      },
+      "trust": false
     }
   },
   "hooks": {

@@ -32,11 +32,12 @@ Projekt je pripravljen za samostojno delo s kodirnimi agenti **Google Antigravit
 | --- | --- |
 | [`AGENTS.md`](AGENTS.md) | Glavna navodila za agenta: ukazi, struktura, dokumentacija, konvencije, obvezni testi in varnostne omejitve (<= 150 vrstic). |
 | [`GEMINI.md`](GEMINI.md) | Vstopna datoteka za Gemini CLI (`@AGENTS.md`). |
-| [`.agents/skills/`](.agents/skills/) | Ponovljivi postopki (*skills*): `add-nextjs-feature-page`, `write-vitest-tests`, `write-adr`. |
+| [`.agents/skills/`](.agents/skills/) | Ponovljivi postopki (*skills*): `add-nextjs-feature-page`, `add-server-action`, `write-vitest-tests`, `write-adr`. |
 | [`.agents/hooks.json`](.agents/hooks.json) in [`.agents/hooks/`](.agents/hooks/) | Antigravity hooka za samodejni ESLint po urejanju (`lint-on-edit.mjs`) in blokado dostopa do skrivnosti/nevarnih ukazov (`security-guard.mjs`). |
 | [`.gemini/settings.json`](.gemini/settings.json) in [`.geminiignore`](.geminiignore) | Nastavitve za Gemini CLI: povezava na Supabase MCP (`httpUrl`), hooka `BeforeTool`/`AfterTool` ter izključitev `.env*` in ključev. |
-| [`.mcp.json`](.mcp.json) | Konfiguracija MCP strežnika za lokalni Supabase (`http://127.0.0.1:54321/mcp`, brez zapisanih žetonov). |
-| [`docs/specs/001-preizkus-priporocilo-locine/`](docs/specs/001-preizkus-priporocilo-locine/) | Specifikacijski tok funkcionalnosti `US-08`: `spec.md`, `plan.md` in `tasks.md`. |
+| [`.mcp.json`](.mcp.json) | Konfiguracija MCP strežnikov (`supabase` in lastni `the-five-factions`, brez zapisanih žetonov). |
+| [`mcp-server/`](mcp-server/README.md) | Lastni MCP strežnik v TypeScriptu za klicanje backend API-ja (`/api/mcp/*`). |
+| [`docs/specs/`](docs/specs/) | Specifikacijski tok funkcionalnosti (`US-08` in `US-13`): `spec.md`, `plan.md`, `tasks.md`. |
 
 ## Tehnološki pregled
 
