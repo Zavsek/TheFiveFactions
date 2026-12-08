@@ -58,6 +58,7 @@ supabase/                  PostgreSQL migracije, Auth e-poštne predloge, config
 - **Imena datotek:** `kebab-case` (npr. `registration-validation.ts`, `faction-icon.tsx`, `tasks-logic.test.ts`).
 - **Next.js App Router:** strani privzeto kot Server Components; interaktivne obrazce in stanje loči v manjše `"use client"` komponente.
 - **Domenska logika:** čisto poslovno logiko in validacije loči v `frontend/src/features/<domena>/` ali `frontend/src/lib/`, da je enostavno testirljiva brez Supabase/DOM odvisnosti.
+- **Strežniške akcije:** zaščitene mutacije (`"use server"`) naj validirajo vnos v `features/`, izrecno preverijo avtentikacijo in vlogo (poleg RLS) ter uporabljajo mehko deaktivacijo (`is_active: false`) za ohranitev zgodovine (glej `.agents/skills/add-server-action/SKILL.md`).
 - **TypeScript:** strogi način (`strict: true`), brez `any`; uporabi `@/*` alias za uvoze iz `frontend/src/`.
 - **Oblikovanje:** Tailwind CSS v4 in obstoječi retro razredi iz `frontend/src/app/globals.css` (`retro-site`, `retro-window`, `retro-titlebar`, `retro-panel`, `retro-paper`, `retro-button`, `retro-nav-link`, `retro-input`).
 - **Testi:** Vitest datoteke v `frontend/tests/*.test.ts`; za strežniške module, ki uvažajo `server-only`, konfiguracija `frontend/vitest.config.mts` že uporablja `tests/mocks/server-only.ts`.

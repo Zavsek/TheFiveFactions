@@ -3,10 +3,11 @@ import { logoutAction } from "@/app/login/actions";
 import { FactionsLogo } from "@/components/factions-logo";
 
 type AccountNavigationProps = {
-  active?: "reviews" | "profile";
+  active?: "reviews" | "profile" | "admin";
+  showAdmin?: boolean;
 };
 
-export function AccountNavigation({ active }: AccountNavigationProps) {
+export function AccountNavigation({ active, showAdmin = false }: AccountNavigationProps) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-double border-[#9279b2] pb-3">
       <Link href="/account" className="inline-flex items-center gap-2 text-white no-underline" aria-label="HOME — nadzorna plošča">
@@ -27,6 +28,12 @@ export function AccountNavigation({ active }: AccountNavigationProps) {
         <Link href="/factions/quiz" className="retro-nav-link">
           <span>Preizkus</span>
         </Link>
+
+        {showAdmin && (
+          <Link href="/account/admin" aria-current={active === "admin" ? "page" : undefined} className="retro-nav-link">
+            <span>Upravljanje</span>
+          </Link>
+        )}
 
         <Link href="/account/profile" aria-label="PROFIL — urejanje profila in ločin" aria-current={active === "profile" ? "page" : undefined} className="retro-nav-link">
           <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">

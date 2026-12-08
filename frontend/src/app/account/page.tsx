@@ -10,6 +10,7 @@ import { DashboardAutoRefresh } from "./dashboard-auto-refresh";
 import { RankShield, StreakFlame } from "./progress-icons";
 import { WeeklyTaskList } from "./weekly-task-list";
 import { getCurrentWeekTasks } from "@/lib/tasks";
+import { isUserAdministrator } from "@/lib/admin";
 import { FactionIcon } from "@/components/faction-icon";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ async function AccountPageContent({
     return faction ? [{ ...faction, rank: membership.rank_level, streak: membership.current_streak_weeks }] : [];
   });
   const weeklyTasks = await getCurrentWeekTasks(supabase, user.id);
+  const isAdmin = await isUserAdministrator(supabase, user.id);
   const tasksByFaction = new Map<number, typeof weeklyTasks>();
   for (const task of weeklyTasks) {
     const factionTasks = tasksByFaction.get(task.factionId) ?? [];
@@ -62,7 +64,7 @@ async function AccountPageContent({
   return (
     <main className="retro-site min-h-screen">
       <div className="retro-window p-3 sm:p-5">
-        <AccountNavigation />
+        <AccountNavigation showAdmin={isAdmin} />
 
         <section className="mt-5">
           <DashboardAutoRefresh />
