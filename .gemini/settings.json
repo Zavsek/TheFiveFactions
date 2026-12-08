@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "httpUrl": "http://127.0.0.1:54321/mcp",
+      "trust": false
+    }
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "read_file|write_file|replace|run_shell_command",
+        "hooks": [
+          {
+            "name": "security-guard",
+            "type": "command",
+            "command": "node .agents/hooks/security-guard.mjs",
+            "timeout": 10000
+          }
+        ]
+      }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "write_file|replace",
+        "hooks": [
+          {
+            "name": "lint-on-edit",
+            "type": "command",
+            "command": "node .agents/hooks/lint-on-edit.mjs",
+            "timeout": 25000
+          }
+        ]
+      }
+    ]
+  }
+}

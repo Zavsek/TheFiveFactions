@@ -31,6 +31,7 @@ async function HomeContent() {
           </Link>
           <nav aria-label="Glavni meni" className="flex flex-wrap items-center gap-2">
             <Link href="/factions" className="retro-nav-link">Ločine</Link>
+            <Link href="/factions/quiz" className="retro-nav-link">Preizkus</Link>
             <Link href="/login" className="retro-nav-link">Prijava</Link>
             <Link href="/register" className="retro-nav-link">Registracija</Link>
           </nav>
@@ -42,6 +43,7 @@ async function HomeContent() {
 
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/factions" className="retro-button">Seznam ločin</Link>
+              <Link href="/factions/quiz" className="retro-button">Preizkus ločin</Link>
               <Link href="/register" className="retro-button">Ustvari račun</Link>
             </div>
           </section>
