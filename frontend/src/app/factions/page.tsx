@@ -45,6 +45,7 @@ export default function FactionsPage() {
           <Link href="/" className="inline-flex items-center gap-2 text-white no-underline"><FactionsLogo size={32} /> THE FIVE FACTIONS</Link>
           <nav aria-label="Glavni meni" className="flex flex-wrap gap-2">
             <Link href="/" className="retro-nav-link">Domov</Link>
+            <Link href="/factions/quiz" className="retro-nav-link">Preizkus</Link>
             <Link href="/login" className="retro-nav-link">Prijava</Link>
             <Link href="/register" className="retro-nav-link">Registracija</Link>
           </nav>
@@ -68,7 +69,10 @@ export default function FactionsPage() {
             ))}
           </div>
 
-          <p className="mt-5 text-sm"><Link href="/register">Ustvari račun in izberi ločine »</Link></p>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <Link href="/factions/quiz" className="retro-button">Opravi preizkus za priporočilo ločine</Link>
+            <Link href="/register" className="text-sm">Ustvari račun in izberi ločine »</Link>
+          </div>
         </section>
 
         <footer className="border-t-2 border-double border-[#8e76ae] px-4 py-3 font-mono text-[11px] text-[#d5c8e8]">

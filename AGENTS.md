@@ -20,11 +20,16 @@ Ukazi `npm` se izvajajo v mapi `frontend/`, ukazi `npx supabase` pa v korenski m
 - **Status lokalnih storitev:** `npx supabase status`
 - **Zaustavitev:** `npx supabase stop`
 - **Izvedba novih lokalnih migracij:** `npx supabase migration up`
+- **MCP strežnik:** lokalni Supabase izpostavlja MCP na `http://127.0.0.1:54321/mcp` (konfigurirano v `.mcp.json` in `.gemini/settings.json` brez žetonov v kodi)
 
 ## 2. Struktura projekta
 
 ```text
 .agents/skills/            Ponovljivi postopki (skills) za agente
+.agents/hooks.json         Antigravity varnostni in lint hooki (.agents/hooks/)
+.gemini/settings.json      Gemini CLI konfiguracija (Supabase MCP + hooki)
+.geminiignore              Izključitev občutljivih datotek (.env*, ključi)
+.mcp.json                  MCP strežnik (lokalni Supabase MCP brez skrivnosti)
 .github/workflows/         CI/CD cevovod (lint, test, build, deploy)
 docs/                      Analiza, podatkovni model, zgodbe, ADR-ji, specifikacije
   adr/                     Arhitekturne odločitve (0001–0006 + predloga)
@@ -78,4 +83,4 @@ Agent **NE SME** spreminjati naslednjih datotek ali map brez izrecne potrditve u
 ### Varnostna pravila (senzorji in omejitve)
 - **Prepovedan dostop do skrivnosti:** agent nikoli ne bere, ne izpisuje in ne commita datotek `.env*`, zasebnih ključev (`*.pem`, `*.key`) ali žetonov (`VERCEL_TOKEN`, `SUPABASE_SECRET_KEY`).
 - **Prepovedani nevarni ukazi:** agent nikoli ne izvaja destruktivnih ukazov, kot so `rm -rf`, `Remove-Item -Recurse -Force` izven začasnih build map, `git push --force`, `git reset --hard`, `npx supabase db reset` ali `DROP TABLE` na oddaljeni bazi.
-- **Varnostne nastavitve in hooki:** konfigurirani bodo v projektnih datotekah orodja (`.agents/hooks.json` in `.gemini/settings.json`), ki samodejno preverijo spremenjeno kodo in blokirajo nevarne operacije.
+- **Varnostne nastavitve in hooki:** konfigurirani so v `.agents/hooks.json`, `.gemini/settings.json` in `.geminiignore`, ki samodejno preverijo spremenjeno kodo z ESLintom ter blokirajo dostop do skrivnosti in nevarne ukaze.

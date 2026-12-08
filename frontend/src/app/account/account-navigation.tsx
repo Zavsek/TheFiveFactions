@@ -24,6 +24,10 @@ export function AccountNavigation({ active }: AccountNavigationProps) {
           <span>Preverjanje dokazil</span>
         </Link>
 
+        <Link href="/factions/quiz" className="retro-nav-link">
+          <span>Preizkus</span>
+        </Link>
+
         <Link href="/account/profile" aria-label="PROFIL — urejanje profila in ločin" aria-current={active === "profile" ? "page" : undefined} className="retro-nav-link">
           <svg viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
             <circle cx="12" cy="8" r="3.3" />

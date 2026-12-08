@@ -1,0 +1,30 @@
+{
+  "security-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/security-guard.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "lint-on-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/lint-on-edit.mjs",
+            "timeout": 25
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,28 @@ The Five Factions je spletna aplikacija za razvijanje petih vrlin z izbirnimi lo
 3. **Gradnja in caching (`build`):** Uporaba predpomnjenja odvisnosti (`npm cache` preko `actions/setup-node`) in Next.js gradnje (`.next/cache`). Izvede se optimizirana produkcijska gradnja aplikacije (`npm run build`). Pripravljeni artefakti gradnje se shranijo z `actions/upload-artifact`.
 4. **Namestitev (`deploy`):** Samodejna namestitev na produkcijsko platformo Vercel. Job se sproži **izključno ob potisku (`push`) na vejo `main`** in samo, če so uspešno zaključeni jobi `lint`, `test` in `build`. Aplikacija se v tej fazi ne gradi ponovno, ampak uporabi shranjene artefakte iz faze gradnje (`actions/download-artifact`). Uporablja varno GitHub okolje `production` in ustrezne GitHub skrivnosti (Secrets).
 
+## Agentno programiranje
+
+Projekt je pripravljen za samostojno delo s kodirnimi agenti **Google Antigravity** in **Gemini CLI**.
+
+### Zagon agenta na projektu
+
+1. Po potrebi zaženi lokalni Supabase (`npx supabase start`), s čimer se zažene tudi lokalni Supabase MCP strežnik na `http://127.0.0.1:54321/mcp`.
+2. Odpri korensko mapo repozitorija v **Google Antigravity** ali zaženi `gemini` v korenu projekta (**Gemini CLI**).
+3. Agent samodejno prebere `AGENTS.md` / `GEMINI.md`, zazna projektne skille v `.agents/skills/`, poveže lokalni Supabase MCP strežnik in uveljavi varnostne omejitve ter linter hooke.
+
+### Pregled datotek za agenta
+
+| Pot | Namen |
+| --- | --- |
+| [`AGENTS.md`](AGENTS.md) | Glavna navodila za agenta: ukazi, struktura, dokumentacija, konvencije, obvezni testi in varnostne omejitve (<= 150 vrstic). |
+| [`GEMINI.md`](GEMINI.md) | Vstopna datoteka za Gemini CLI (`@AGENTS.md`). |
+| [`.agents/skills/`](.agents/skills/) | Ponovljivi postopki (*skills*): `add-nextjs-feature-page`, `write-vitest-tests`, `write-adr`. |
+| [`.agents/hooks.json`](.agents/hooks.json) in [`.agents/hooks/`](.agents/hooks/) | Antigravity hooka za samodejni ESLint po urejanju (`lint-on-edit.mjs`) in blokado dostopa do skrivnosti/nevarnih ukazov (`security-guard.mjs`). |
+| [`.gemini/settings.json`](.gemini/settings.json) in [`.geminiignore`](.geminiignore) | Nastavitve za Gemini CLI: povezava na Supabase MCP (`httpUrl`), hooka `BeforeTool`/`AfterTool` ter izključitev `.env*` in ključev. |
+| [`.mcp.json`](.mcp.json) | Konfiguracija MCP strežnika za lokalni Supabase (`http://127.0.0.1:54321/mcp`, brez zapisanih žetonov). |
+| [`docs/specs/001-preizkus-priporocilo-locine/`](docs/specs/001-preizkus-priporocilo-locine/) | Specifikacijski tok funkcionalnosti `US-08`: `spec.md`, `plan.md` in `tasks.md`. |
+
 ## Tehnološki pregled
 
 - **Spletni vmesnik in strežniška logika:** Next.js 16, React 19, TypeScript in Tailwind CSS 4 (`frontend/`).
