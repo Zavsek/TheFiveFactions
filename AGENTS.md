@@ -29,7 +29,7 @@ Ukazi `npm` se izvajajo v mapi `frontend/`, ukazi `npx supabase` pa v korenski m
 .agents/hooks.json         Antigravity varnostni in lint hooki (.agents/hooks/)
 .gemini/settings.json      Gemini CLI konfiguracija (Supabase MCP + hooki)
 .geminiignore              Izključitev občutljivih datotek (.env*, ključi)
-.mcp.json                  MCP strežnik (lokalni Supabase MCP brez skrivnosti)
+.mcp.json                  MCP strežnika (`supabase` in `the-five-factions` brez skrivnosti)
 .github/workflows/         CI/CD cevovod (lint, test, build, deploy)
 docs/                      Analiza, podatkovni model, zgodbe, ADR-ji, specifikacije
   adr/                     Arhitekturne odločitve (0001–0006 + predloga)
@@ -41,6 +41,7 @@ frontend/                  Next.js 16 App Router (UI + Server Actions + Route Ha
   src/features/            Čista domenska logika in validacije (npr. auth/)
   src/lib/                 Supabase odjemalci (client/server/admin), tasks, email
   tests/                   Vitest enotski testi in mocki (tests/mocks/)
+mcp-server/                Lasten TypeScript MCP strežnik za uporabo aplikacije
 supabase/                  PostgreSQL migracije, Auth e-poštne predloge, config.toml
 ```
 
