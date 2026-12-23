@@ -32,11 +32,11 @@ test("član odpre tedensko nalogo, odda dokazilo in potrdi stanje po osvežitvi"
   );
   await firstTask.getByRole("button", { name: "Oddaj dokazilo" }).click();
 
-  await expect(firstTask).toContainText("Čaka na pregled");
+  await expect(firstTask).toContainText("Awaiting Review");
 
   await page.reload();
   const updatedTask = page.locator("details", { hasText: taskTitle }).first();
-  await expect(updatedTask).toContainText("Čaka na pregled");
+  await expect(updatedTask).toContainText("Awaiting Review");
 
   await updatedTask.locator("summary").click();
   await expect(
