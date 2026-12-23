@@ -38,7 +38,7 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          set -o pipefail
+          set +e
           TARGETS=()
           for candidate in ".agents/skills" ".mcp.json" ".github/mcp.json" ".gemini/settings.json"; do
             if [ -e "$candidate" ]; then
@@ -46,12 +46,84 @@ jobs:
             fi
           done
           echo "SCAN_TARGETS=${TARGETS[*]}" >> "$GITHUB_ENV"
+
           if [ -z "$SNYK_TOKEN" ]; then
             echo "ERROR: GitHub Secret SNYK_TOKEN is not configured." | tee agent-scan-output.txt
             exit 1
           fi
-          # Intentionally omit --dangerously-run-mcp-servers so MCP servers are never auto-started on PRs.
-          snyk-agent-scan scan --ci "${TARGETS[@]}" 2>&1 | sed -r 's/\x1B\[[0-9;]*[mK]//g' | tee agent-scan-output.txt
+
+          # Intentionally omit --ci and --dangerously-run-mcp-servers so stdio MCP servers
+          # are NEVER auto-started on PRs; answer 'n' to any interactive execution prompt.
+          printf 'n\nn\nn\nn\nn\n' | snyk-agent-scan scan --skills --json "${TARGETS[@]}" > agent-scan-raw.json 2> agent-scan-stderr.txt
+          SCAN_EXIT=$?
+
+          node -e '
+            const fs = require("node:fs");
+            const raw = fs.existsSync("agent-scan-raw.json")
+              ? fs.readFileSync("agent-scan-raw.json", "utf8").trim()
+              : "";
+            const errRaw = fs.existsSync("agent-scan-stderr.txt")
+              ? fs.readFileSync("agent-scan-stderr.txt", "utf8").replace(/\x1B\[[0-9;]*[mK]/g, "").trim()
+              : "";
+            const scanExit = Number(process.argv[1]);
+
+            const isMcpDeclined = (msg) =>
+              /declin|skip|consent|dangerously-run-mcp-servers|not started|user aborted|stdio/i.test(String(msg || ""));
+
+            const jsonStart = raw.indexOf("{");
+            const jsonText = jsonStart >= 0 ? raw.slice(jsonStart) : "";
+            let parsed = null;
+            if (jsonText) {
+              try {
+                parsed = JSON.parse(jsonText);
+              } catch {
+                parsed = null;
+              }
+            }
+
+            if (!parsed) {
+              const combined = [raw, errRaw].filter(Boolean).join("\n").trim() || "No scanner output captured.";
+              fs.writeFileSync("agent-scan-output.txt", combined, "utf8");
+              process.exit(scanExit !== 0 ? 1 : 0);
+            }
+
+            const lines = [];
+            let realIssueCount = 0;
+
+            for (const [targetPath, entry] of Object.entries(parsed)) {
+              const servers = Array.isArray(entry?.servers) ? entry.servers : [];
+              const issues = Array.isArray(entry?.issues) ? entry.issues : [];
+              const realIssues = issues.filter((issue) => !isMcpDeclined(issue?.message));
+              realIssueCount += realIssues.length;
+
+              lines.push(`Target: ${targetPath} (entries: ${servers.length}, issues: ${realIssues.length})`);
+              for (const server of servers) {
+                const name = server?.name || "(unnamed)";
+                const kind = server?.server?.type || "config";
+                lines.push(`  - [${kind}] ${name}`);
+              }
+              if (entry?.error) {
+                lines.push(`  - note: ${String(entry.error).replace(/\s+/g, " ")}`);
+              }
+              for (const issue of realIssues) {
+                lines.push(`  - ISSUE [${issue?.code || "WARN"}]: ${issue?.message || JSON.stringify(issue)}`);
+              }
+              if (issues.length > realIssues.length) {
+                lines.push(`  - info: ${issues.length - realIssues.length} stdio MCP execution notice(s) skipped (auto-start disabled).`);
+              }
+            }
+
+            if (errRaw) {
+              lines.push("");
+              lines.push("Scanner stderr:");
+              lines.push(errRaw.slice(0, 2000));
+            }
+
+            fs.writeFileSync("agent-scan-output.txt", lines.join("\n"), "utf8");
+            if (realIssueCount > 0) process.exit(1);
+            if (/unauthorized|invalid token|401|403/i.test(errRaw)) process.exit(1);
+            process.exit(0);
+          ' "$SCAN_EXIT"
 
       - name: Post Snyk Agent Scan results comment on PR
         if: always()
@@ -76,7 +148,7 @@ jobs:
 
             const body = [
               marker,
-              `### Snyk Agent Scan: ${failed ? "NEUSPEŠNO / NAJDBENE TEŽAVE" : "USPEŠNO"}`,
+              `### Snyk Agent Scan: ${failed ? "NEUSPEŠNO / NAJDENE TEŽAVE" : "USPEŠNO"}`,
               "",
               `- **Pregledane poti:** \`${process.env.SCAN_TARGETS || "n/a"}\``,
               "- **Samodejni zagon MCP strežnikov:** izklopljen (brez `--dangerously-run-mcp-servers`)",

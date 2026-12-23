@@ -12,7 +12,7 @@ test("član odpre tedensko nalogo, odda dokazilo in potrdi stanje po osvežitvi"
       .locator('input[type="checkbox"][name="factionIds"]')
       .check();
     await page.getByRole("button", { name: "Shrani izbor" }).click();
-    await expect(page.locator("#factions").getByRole("status")).toBeVisible();
+    await expect(page.locator('#factions p[role="status"]')).toContainText("Izbira ločin je shranjena.");
     await page.goto("/account");
   }
 
@@ -32,7 +32,7 @@ test("član odpre tedensko nalogo, odda dokazilo in potrdi stanje po osvežitvi"
   );
   await firstTask.getByRole("button", { name: "Oddaj dokazilo" }).click();
 
-  await expect(firstTask.getByRole("status")).toBeVisible();
+  await expect(firstTask).toContainText("Čaka na pregled");
 
   await page.reload();
   const updatedTask = page.locator("details", { hasText: taskTitle }).first();

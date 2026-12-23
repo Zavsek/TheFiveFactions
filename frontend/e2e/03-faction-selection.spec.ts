@@ -4,7 +4,7 @@ import { E2E_MEMBER, loginViaUi } from "./helpers/auth";
 test("član izbere več ločin v profilu in potrdi status Divergent po osvežitvi", async ({ page }) => {
   await loginViaUi(page, E2E_MEMBER);
 
-  await page.getByRole("link", { name: /PROFIL/i }).click();
+  await page.getByRole("link", { name: "PROFIL — urejanje profila in ločin" }).click();
   await expect(page).toHaveURL(/\/account\/profile$/);
 
   const altruismCheckbox = page
@@ -18,7 +18,7 @@ test("član izbere več ločin v profilu in potrdi status Divergent po osvežitv
   await intellectCheckbox.check();
   await page.getByRole("button", { name: "Shrani izbor" }).click();
 
-  await expect(page.locator("#factions").getByRole("status")).toBeVisible();
+  await expect(page.locator('#factions p[role="status"]')).toContainText("Izbira ločin je shranjena.");
   await expect(page.locator("#factions").getByText("Divergent", { exact: true })).toBeVisible();
 
   await page.goto("/account");

@@ -24,11 +24,13 @@ rules:
     message: >-
       Unfinished implementation detected (NotImplementedError or placeholder
       TODO error). Finish the implementation before merging into main.
-    patterns:
-      - pattern-either:
-          - pattern: throw new NotImplementedError(...)
-          - pattern: throw new Error("=~/not implemented/i")
-          - pattern: throw new Error("=~/\\bTODO\\b/i")
+    pattern-either:
+      - pattern: throw new NotImplementedError(...)
+      - patterns:
+          - pattern: throw new Error($MSG)
+          - metavariable-regex:
+              metavariable: $MSG
+              regex: (?i)(not implemented|\bTODO\b)
 
   - id: agent-shortcut-skipped-or-focused-tests
     languages: [typescript, javascript]

@@ -13,7 +13,7 @@ test("uporabnik pregleda ločine, opravi preizkus in ponastavi odgovore", async 
   await expect(page).toHaveURL(/\/factions\/quiz$/);
 
   await page.getByRole("button", { name: "Izračunaj priporočilo ločine" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator('p[role="alert"]')).toBeVisible();
 
   for (let index = 1; index <= 10; index += 1) {
     await page.locator(`#q${index}_i`).check();
@@ -23,7 +23,7 @@ test("uporabnik pregleda ločine, opravi preizkus in ponastavi odgovore", async 
   await page.getByRole("button", { name: "Izračunaj priporočilo ločine" }).click();
 
   await expect(page.getByRole("heading", { name: "Priporočena ločina: Intellect" })).toBeVisible();
-  await expect(page.getByText("100 %")).toBeVisible();
+  await expect(page.locator('section[role="status"]')).toContainText("100 %");
 
   await page.getByRole("button", { name: "Ponovi preizkus" }).click();
   await expect(page.getByText("Odgovorjeno: 0 / 10")).toBeVisible();

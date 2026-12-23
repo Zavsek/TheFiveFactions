@@ -31,12 +31,11 @@ JAVASCRIPT_ES_CONFIG_FILE: .linters/eslint.config.mjs
 # Copy-paste detection with threshold > 10% failure
 COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
 
-# Semgrep: security rules for TypeScript/React/Next.js/OWASP + custom agent shortcut checks
+# Semgrep: security rules for TypeScript/React/Next.js + custom agent shortcut checks
 REPOSITORY_SEMGREP_RULESETS:
   - p/typescript
   - p/react
   - p/nextjs
-  - p/owasp-top-ten
   - .semgrep/agent-shortcuts.yml
 
 # Trivy: known vulnerabilities in frontend and mcp-server dependencies

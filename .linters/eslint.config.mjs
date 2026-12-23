@@ -1,5 +1,8 @@
-import tsParser from "@typescript-eslint/parser";
-import tsPlugin from "@typescript-eslint/eslint-plugin";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const tsParser = require("@typescript-eslint/parser");
+const tsPlugin = require("@typescript-eslint/eslint-plugin");
 
 export default [
   {

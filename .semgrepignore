@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+out/
+build/
+coverage/
+test-results/
+playwright-report/
+megalinter-reports/
+package-lock.json
+supabase/.temp/
+docs/
