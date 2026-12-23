@@ -24,9 +24,9 @@ ENABLE_LINTERS:
   - REPOSITORY_SEMGREP
   - REPOSITORY_TRIVY
 
-# ESLint standalone flat config (works across frontend/ and mcp-server/)
-TYPESCRIPT_ES_CONFIG_FILE: .linters/eslint.config.mjs
-JAVASCRIPT_ES_CONFIG_FILE: .linters/eslint.config.mjs
+# ESLint v8 config (compatible with MegaLinter v8.8 across frontend/ and mcp-server/)
+TYPESCRIPT_ES_CONFIG_FILE: .linters/.eslintrc.json
+JAVASCRIPT_ES_CONFIG_FILE: .linters/.eslintrc.json
 
 # Copy-paste detection with threshold > 10% failure
 COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
