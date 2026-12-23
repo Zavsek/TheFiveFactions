@@ -1,0 +1,114 @@
+name: Agent & MCP Security Scan (Snyk)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".agents/**"
+      - ".mcp.json"
+      - ".github/mcp.json"
+      - ".gemini/settings.json"
+      - "AGENTS.md"
+      - ".github/workflows/agent-scan.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  agent-scan:
+    name: Snyk Agent Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install snyk-agent-scan
+        run: pip install --upgrade snyk-agent-scan
+
+      - name: Run static Snyk Agent Scan (MCP auto-start disabled)
+        id: agent_scan
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          set -o pipefail
+          TARGETS=()
+          for candidate in ".agents/skills" ".mcp.json" ".github/mcp.json" ".gemini/settings.json"; do
+            if [ -e "$candidate" ]; then
+              TARGETS+=("$candidate")
+            fi
+          done
+          echo "SCAN_TARGETS=${TARGETS[*]}" >> "$GITHUB_ENV"
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "ERROR: GitHub Secret SNYK_TOKEN is not configured." | tee agent-scan-output.txt
+            exit 1
+          fi
+          # Intentionally omit --dangerously-run-mcp-servers so MCP servers are never auto-started on PRs.
+          snyk-agent-scan scan --ci "${TARGETS[@]}" 2>&1 | sed -r 's/\x1B\[[0-9;]*[mK]//g' | tee agent-scan-output.txt
+
+      - name: Post Snyk Agent Scan results comment on PR
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          SCAN_OUTCOME: ${{ steps.agent_scan.outcome }}
+          SCAN_TARGETS: ${{ env.SCAN_TARGETS }}
+        with:
+          script: |
+            const fs = require("node:fs");
+            const marker = "<!-- snyk-agent-scan-comment -->";
+            const failed = process.env.SCAN_OUTCOME !== "success";
+            const outputPath = "agent-scan-output.txt";
+            const rawOutput = fs.existsSync(outputPath)
+              ? fs.readFileSync(outputPath, "utf8").trim()
+              : "No scanner output captured.";
+            const maxLen = 12000;
+            const output =
+              rawOutput.length > maxLen
+                ? `${rawOutput.slice(0, maxLen)}\n... [truncated]`
+                : rawOutput;
+
+            const body = [
+              marker,
+              `### Snyk Agent Scan: ${failed ? "NEUSPEŠNO / NAJDBENE TEŽAVE" : "USPEŠNO"}`,
+              "",
+              `- **Pregledane poti:** \`${process.env.SCAN_TARGETS || "n/a"}\``,
+              "- **Samodejni zagon MCP strežnikov:** izklopljen (brez `--dangerously-run-mcp-servers`)",
+              `- **Povezava do zagona:** ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              "",
+              "```text",
+              output,
+              "```",
+            ].join("\n");
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((comment) => comment.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Fail job if scan failed
+        if: steps.agent_scan.outcome == 'failure'
+        run: exit 1
