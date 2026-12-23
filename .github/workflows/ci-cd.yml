@@ -174,3 +174,203 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || 'prj_jXKLvUTDCcblTmoLSxnfeARDjpwA' }}
         run: |
           npx vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+
+  e2e:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase for E2E tests
+        run: |
+          supabase start -x studio,logflare,vector,imgproxy,edge-runtime
+          supabase status -o env | while IFS='=' read -r key value; do
+            clean_value="${value#\"}"
+            clean_value="${clean_value%\"}"
+            case "$key" in
+              API_URL)
+                echo "NEXT_PUBLIC_SUPABASE_URL=$clean_value" >> "$GITHUB_ENV"
+                ;;
+              ANON_KEY)
+                echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$clean_value" >> "$GITHUB_ENV"
+                ;;
+              SERVICE_ROLE_KEY)
+                echo "SUPABASE_SERVICE_ROLE_KEY=$clean_value" >> "$GITHUB_ENV"
+                echo "SUPABASE_SECRET_KEY=$clean_value" >> "$GITHUB_ENV"
+                ;;
+            esac
+          done
+
+      - name: Setup Node.js and npm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Build Next.js application
+        working-directory: frontend
+        run: npm run build
+
+      - name: Run Playwright E2E tests
+        id: run_e2e
+        working-directory: frontend
+        continue-on-error: true
+        run: npm run test:e2e
+
+      - name: Upload E2E failure videos and traces
+        if: steps.run_e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-videos
+          path: frontend/test-results/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Post E2E results comment on PR
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          E2E_OUTCOME: ${{ steps.run_e2e.outcome }}
+        with:
+          script: |
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const marker = "<!-- e2e-results-comment -->";
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const resultsPath = "frontend/test-results/e2e-results.json";
+            const testResultsDir = "frontend/test-results";
+            const failed = process.env.E2E_OUTCOME !== "success";
+
+            function findVideos(dir, found = []) {
+              if (!fs.existsSync(dir)) return found;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) findVideos(full, found);
+                else if (entry.name.endsWith(".webm")) found.push(full);
+              }
+              return found;
+            }
+
+            const rows = [];
+            if (fs.existsSync(resultsPath)) {
+              const report = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
+              const walkSuites = (suites) => {
+                for (const suite of suites || []) {
+                  for (const spec of suite.specs || []) {
+                    const lastTest = spec.tests?.[spec.tests.length - 1];
+                    const lastResult = lastTest?.results?.[lastTest.results.length - 1];
+                    const status = lastResult?.status ?? "unknown";
+                    const icon = status === "passed" ? "PASS" : "FAIL";
+                    rows.push(`| ${icon} | ${spec.title} | ${lastResult?.duration ?? 0} ms |`);
+                  }
+                  walkSuites(suite.suites);
+                }
+              };
+              walkSuites(report.suites);
+            }
+
+            const videos = findVideos(testResultsDir);
+            const lines = [
+              marker,
+              `### Playwright E2E testi: ${failed ? "NEUSPEŠNO" : "USPEŠNO"}`,
+              "",
+              rows.length > 0
+                ? ["| Status | Test | Trajanje |", "| --- | --- | --- |", ...rows].join("\n")
+                : "Poročilo `e2e-results.json` ni bilo ustvarjeno. Preveri dnevnike zagona.",
+              "",
+              `Povezava do zagona: ${runUrl}`,
+            ];
+
+            if (failed) {
+              lines.push("");
+              lines.push(
+                videos.length > 0
+                  ? `Videoposnetki neuspelih testov (artefakt \`e2e-failure-videos\`):\n${videos.map((v) => `- \`${v}\``).join("\n")}`
+                  : "Artefakt `e2e-failure-videos` je na voljo na povezavi zagona zgoraj (če so bili videoposnetki ustvarjeni).",
+              );
+            }
+
+            const body = lines.join("\n");
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((comment) => comment.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
+
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup || true
+
+      - name: Fail job if E2E tests failed
+        if: steps.run_e2e.outcome == 'failure'
+        run: exit 1
+
+  megalinter:
+    name: MegaLinter (Code Quality & Security)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+      statuses: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run MegaLinter
+        id: megalinter_run
+        uses: oxsecurity/megalinter/flavors/cupcake@v8
+        env:
+          VALIDATE_ALL_CODEBASE: false
+          DEFAULT_BRANCH: main
+          SEMGREP_BASELINE_COMMIT: ${{ github.event.pull_request.base.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Archive MegaLinter reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: megalinter-reports
+          path: megalinter-reports
+          if-no-files-found: warn
+          retention-days: 14

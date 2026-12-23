@@ -1,0 +1,49 @@
+rules:
+  - id: agent-shortcut-empty-catch
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Avoid empty catch blocks. Log, rethrow, or explicitly handle the error
+      instead of silently swallowing failures.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              try {
+                ...
+              } catch ($ERR) {
+              }
+          - pattern: |
+              try {
+                ...
+              } catch {
+              }
+
+  - id: agent-shortcut-not-implemented
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Unfinished implementation detected (NotImplementedError or placeholder
+      TODO error). Finish the implementation before merging into main.
+    pattern-either:
+      - pattern: throw new NotImplementedError(...)
+      - patterns:
+          - pattern: throw new Error($MSG)
+          - metavariable-regex:
+              metavariable: $MSG
+              regex: (?i)(not implemented|\bTODO\b)
+
+  - id: agent-shortcut-skipped-or-focused-tests
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Avoid leaving skipped or focused tests (.skip, .only, .fixme) in pull
+      requests. Re-enable the full test suite before merging.
+    patterns:
+      - pattern-either:
+          - pattern: test.skip(...)
+          - pattern: test.only(...)
+          - pattern: test.fixme(...)
+          - pattern: it.skip(...)
+          - pattern: it.only(...)
+          - pattern: describe.skip(...)
+          - pattern: describe.only(...)

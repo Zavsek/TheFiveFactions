@@ -1,4 +1,4 @@
-# MCP strežnik za The Five Factions (`mcp-server/`)
+2# MCP strežnik za The Five Factions (`mcp-server/`)
 
 Lastni strežnik po protokolu **Model Context Protocol (MCP)**, zgrajen z uradnim paketom [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) (TypeScript). Kodirnemu agentu omogoča, da poleg pisanja kode tudi neposredno uporablja aplikacijo prek njenega obstoječega REST API-ja (`/api/health`, `/api/mcp/factions`, `/api/mcp/tasks`).
 

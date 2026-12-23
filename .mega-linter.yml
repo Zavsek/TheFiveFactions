@@ -1,0 +1,47 @@
+# MegaLinter configuration for The Five Factions
+# Analyzes only changed files on pull requests and blocks merges on errors.
+
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+APPLY_FIXES: none
+DISABLE_ERRORS: false
+SHOW_ELAPSED_TIME: true
+FILEIO_REPORTER: false
+
+# Reporting directly to GitHub Pull Requests
+GITHUB_COMMENT_REPORTER: true
+GITHUB_STATUS_REPORTER: true
+
+# Exclude installed dependencies, generated code, and build/test outputs
+FILTER_REGEX_EXCLUDE: "(node_modules|\\.next|dist|out|build|coverage|test-results|playwright-report|megalinter-reports|supabase/\\.temp)"
+
+# Explicitly enabled linters covering frontend, backend (Next.js server + mcp-server),
+# duplication, SAST security + agent-shortcut rules, and dependency vulnerabilities.
+ENABLE_LINTERS:
+  - TYPESCRIPT_ES
+  - JAVASCRIPT_ES
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+# ESLint v8 config (compatible with MegaLinter v8.8 across frontend/ and mcp-server/)
+TYPESCRIPT_ES_CONFIG_FILE: .linters/.eslintrc.json
+JAVASCRIPT_ES_CONFIG_FILE: .linters/.eslintrc.json
+
+# Copy-paste detection with threshold > 10% failure
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+
+# Semgrep: security rules for TypeScript/React/Next.js + custom agent shortcut checks
+REPOSITORY_SEMGREP_RULESETS:
+  - p/typescript
+  - p/react
+  - p/nextjs
+  - .semgrep/agent-shortcuts.yml
+
+# Trivy: known vulnerabilities in frontend and mcp-server dependencies
+REPOSITORY_TRIVY_CONFIG_FILE: trivy.yaml
+REPOSITORY_TRIVY_ARGUMENTS:
+  - --severity
+  - HIGH,CRITICAL
+  - --exit-code
+  - "1"
