@@ -1,0 +1,19 @@
+scan:
+  skip-dirs:
+    - .next
+    - dist
+    - out
+    - build
+    - coverage
+    - test-results
+    - playwright-report
+    - megalinter-reports
+    - supabase/.temp
+vulnerability:
+  type:
+    - os
+    - library
+severity:
+  - HIGH
+  - CRITICAL
+exit-code: 1

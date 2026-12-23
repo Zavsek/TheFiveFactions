@@ -1,0 +1,21 @@
+{
+  "threshold": 10,
+  "minLines": 5,
+  "minTokens": 50,
+  "reporters": ["console", "json"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/out/**",
+    "**/build/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    "**/playwright-report/**",
+    "**/megalinter-reports/**",
+    "**/package-lock.json",
+    "**/supabase/.temp/**",
+    "**/supabase/migrations/**"
+  ],
+  "gitignore": true
+}
